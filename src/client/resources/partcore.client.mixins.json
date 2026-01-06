@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "archives.tater.partcore.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientPacketListenerMixin",
+    "GuiMixin",
+    "MinecraftMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+	}
+}
