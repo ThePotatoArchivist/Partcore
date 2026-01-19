@@ -6,12 +6,18 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
+import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.player.Player;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Collection;
 
 import static net.minecraft.commands.Commands.*;
 import static net.minecraft.commands.arguments.EntityArgument.getPlayers;
@@ -40,6 +46,17 @@ public class Partcore implements ModInitializer {
         return player.hasAttached(HARDCORE);
     }
 
+    private static <T> T getAny(Collection<T> collection) {
+        return collection.iterator().next();
+    }
+
+    private static void sendCommandResult(CommandContext<CommandSourceStack> command, String type, Collection<ServerPlayer> players) {
+        if (players.size() == 1)
+            command.getSource().sendSuccess(() -> Component.translatable("commands.partcore." + type, getAny(players).getDisplayName()), true);
+        else
+            command.getSource().sendSuccess(() -> Component.translatable("commands.partcore." + type + ".multiple", players.size()), true);
+    }
+
 	@Override
 	public void onInitialize() {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
@@ -53,10 +70,12 @@ public class Partcore implements ModInitializer {
                                 var players = getPlayers(command, "target");
                                 for (var player : players)
                                     player.setAttached(HARDCORE, Unit.INSTANCE);
+                                sendCommandResult(command, "enable", players);
                                 return players.size();
                             }))
                             .executes(command -> {
                                 command.getSource().getPlayerOrException().setAttached(HARDCORE, Unit.INSTANCE);
+                                command.getSource().sendSuccess(() -> Component.translatable("commands.partcore.enable.self"), true);
                                 return 1;
                             })
                     )
@@ -65,10 +84,12 @@ public class Partcore implements ModInitializer {
                                 var players = getPlayers(command, "target");
                                 for (var player : players)
                                     player.removeAttached(HARDCORE);
+                                sendCommandResult(command, "disable", players);
                                 return players.size();
                             }))
                             .executes(command -> {
                                 command.getSource().getPlayerOrException().removeAttached(HARDCORE);
+                                command.getSource().sendSuccess(() -> Component.translatable("commands.partcore.disable.self"), true);
                                 return 1;
                             })
                     )

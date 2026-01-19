@@ -1,0 +1,8 @@
+{
+  "commands.partcore.enable": "Enabled hardcore for %s",
+  "commands.partcore.enable.multiple": "Enabled hardcore for %s players",
+  "commands.partcore.enable.self": "Enabled hardcore for self",
+  "commands.partcore.disable": "Disabled hardcore for %s",
+  "commands.partcore.disable.multiple": "Disabled hardcore for %s players",
+  "commands.partcore.disable.self": "Disabled hardcore for self"
+}
