@@ -9,7 +9,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.player.Player;
@@ -27,8 +28,8 @@ import static net.minecraft.commands.arguments.EntityArgument.players;
 public class Partcore implements ModInitializer {
 	public static final String MOD_ID = "partcore";
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
 	// This logger is used to write text to the console and the log file.
@@ -38,7 +39,7 @@ public class Partcore implements ModInitializer {
 
     public static final AttachmentType<Unit> HARDCORE = AttachmentRegistry.create(id("hardcore"), builder -> builder
             .persistent(Unit.CODEC)
-            .syncWith(Unit.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+            .syncWith(StreamCodec.unit(Unit.INSTANCE), AttachmentSyncPredicate.targetOnly())
             .copyOnDeath()
     );
 
@@ -59,12 +60,12 @@ public class Partcore implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
+		// This code runs as soon as Minecraft is in source mod-load-ready state.
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
             dispatcher.register(literal("partcore")
-                    .requires(hasPermission(LEVEL_GAMEMASTERS))
+                    .requires(source -> source.hasPermission(LEVEL_GAMEMASTERS))
                     .then(literal("enable")
                             .then(argument("target", players()).executes(command -> {
                                 var players = getPlayers(command, "target");
