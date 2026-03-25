@@ -23,7 +23,6 @@ import static net.minecraft.commands.Commands.*;
 import static net.minecraft.commands.arguments.EntityArgument.getPlayers;
 import static net.minecraft.commands.arguments.EntityArgument.players;
 
-@SuppressWarnings("UnstableApiUsage")
 public class Partcore implements ModInitializer {
 	public static final String MOD_ID = "partcore";
 

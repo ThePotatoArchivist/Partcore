@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 @Mixin(Gui.class)
 public class GuiMixin {
     @ModifyExpressionValue(
-            method = "renderHearts",
+            method = "extractHearts",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/LevelData;isHardcore()Z")
     )
     private boolean checkPlayer(boolean original, @Local(argsOnly = true) Player player) {
